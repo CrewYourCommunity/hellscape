@@ -10,10 +10,12 @@ h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.1; }
 dl { display: flex; gap: 24px; margin: 0; }
 dt { font-size: 13px; line-height: 1.1; } dd { margin: 0; font-size: 23px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .warn dd { color: var(--mark); }
-.run { display: flex; gap: 8px; margin-left: auto; }
+.run { display: flex; gap: 8px; margin-left: auto; min-height: 52px; }
 button { font-size: 16px; font-weight: 600; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer; }
 button:hover:not(:disabled) { background: #fff; } button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 button:disabled { opacity: .45; cursor: default; }
+button { user-select: none; -webkit-user-select: none; }
+#go { position: relative; min-width: 168px; min-height: 52px; padding: 6px 22px; font-size: 19px; } #go::after { content: ""; position: absolute; inset: -9px -17px -9px -5px; } /* clicks just outside the edge count too */
 .main, .on { background: var(--mark); border-color: var(--mark); color: #fff; } .main:hover:not(:disabled), .on:hover:not(:disabled) { background: #8c1651; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 316px; }
 #stage { position: relative; background: #17536b; overflow: hidden; display: grid; place-items: center; }

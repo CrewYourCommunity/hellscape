@@ -153,18 +153,20 @@ for (const b of $("shop").children) {
   b.onclick = () => pick(t);
 }
 function pick(t) { tool = tool === t ? null : t; selected = null; panels(); }
+// Panels refresh many times a second. Write a label only when it changes: replacing it mid-press makes the browser drop the click
+function put(id, t) { const e = $(id); if (e.textContent !== String(t)) e.textContent = t; }
 function panels() {
   if (demo) { demoPanel(); return; }
   const p = game.phase, u = game.unit(selected); if (!u) selected = null;
-  $("wave").textContent = `${game.wave + 1} of ${game.L.waves.length}`; $("budget").textContent = game.budget; $("ashore").textContent = `${game.ashore} of ${game.L.maxAshore}`; $("name").textContent = `Hold ${game.L.name}`;
+  put("wave", `${game.wave + 1} of ${game.L.waves.length}`); put("budget", game.budget); put("ashore", `${game.ashore} of ${game.L.maxAshore}`); put("name", `Hold ${game.L.name}`);
   $("ashoreBox").classList.toggle("warn", game.ashore >= game.L.maxAshore * 0.6);
-  $("demoBtn").disabled = p === "won" || p === "lost"; $("go").hidden = p !== "prep"; $("go").textContent = `Start wave ${game.wave + 1}`;
-  $("pause").disabled = p !== "wave" && p !== "clearing"; $("pause").textContent = paused ? "Resume" : "Pause"; $("pause").classList.toggle("on", paused); $("speed").textContent = speed + "x speed";
+  $("demoBtn").disabled = p === "won" || p === "lost"; $("go").hidden = p !== "prep"; put("go", `Start wave ${game.wave + 1}`);
+  $("pause").disabled = p !== "wave" && p !== "clearing"; put("pause", paused ? "Resume" : "Pause"); $("pause").classList.toggle("on", paused); put("speed", speed + "x speed");
   for (const t of TYPES) { const b = $("buy-" + t), s = STATS.defenders[t]; b.hidden = !game.L.defenders.includes(t); b.setAttribute("aria-pressed", tool === t);
     const max = game.limit(t), n = game.count(t), lim = max < Infinity ? `${n} of ${max}` : ""; if (b.querySelector(".lim").textContent !== lim) b.querySelector(".lim").textContent = lim;
     b.disabled = b.hidden || game.budget < s.cost || n >= max || p === "won" || p === "lost"; if (b.disabled && tool === t) { tool = null; b.setAttribute("aria-pressed", false); } }
   const need = game.units.filter(o => o.ammo < STATS.defenders[o.type].ammo && !o.resupply && o.deploy <= 0), cost = need.reduce((a, o) => a + game.resupplyCost(o), 0);
-  $("allSupply").disabled = !need.length || (p !== "prep" && p !== "wave"); $("allSupply").textContent = need.length ? `Resupply all (${cost})` : "All ammunition full";
+  $("allSupply").disabled = !need.length || (p !== "prep" && p !== "wave"); put("allSupply", need.length ? `Resupply all (${cost})` : "All ammunition full");
   // Rebuild these only when they change, so a click never lands on a replaced button
   const key = JSON.stringify([p, game.level, game.wave, u && [u.id, u.ammo, Math.ceil(u.hp), u.hold, u.priority, !!u.resupply, u.deploy > 0, game.budget >= game.resupplyCost(u), u.kills]]);
   if (key === lastPanel) return; lastPanel = key;
@@ -198,8 +200,9 @@ cv.addEventListener("click", e => {
   else { let best = null, d = Math.max(34, 24 / scale); for (const u of game.units) { const q = Math.hypot(u.x - m.x, u.y - m.y); if (q < d) { d = q; best = u; } } selected = best?.id ?? null; }
   panels();
 });
-$("go").onclick = () => { if (!game.units.length) { say("Place at least one defense first."); return; } store(game.save()); tool = null; paused = false; game.startWave(); say(`Wave ${game.wave + 1} is coming.`); panels(); };
-$("pause").onclick = () => { paused = !paused; panels(); };
+let startedAt = -1e9;
+$("go").onclick = () => { if (!game.units.length) { say("Place at least one defense first."); return; } store(game.save()); tool = null; paused = false; startedAt = performance.now(); game.startWave(); say(`Wave ${game.wave + 1} is coming.`); panels(); };
+$("pause").onclick = e => { if (e.detail && performance.now() - startedAt < 600) return; /* a second fast click on Start lands here */ paused = !paused; panels(); };
 $("speed").onclick = () => { speed = speed % 3 + 1; panels(); };
 $("allSupply").onclick = () => { // emptiest first, as far as the budget goes
   let miss = 0; for (const u of [...game.units].sort((a, b) => a.ammo / STATS.defenders[a.type].ammo - b.ammo / STATS.defenders[b.type].ammo)) if (game.resupplyCost(u) && !u.resupply && u.deploy <= 0 && !game.resupply(u.id)) miss++;
@@ -210,6 +213,7 @@ addEventListener("keydown", e => {
   if ($("dlg").open || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === " ") { if (document.activeElement?.tagName === "BUTTON") return; e.preventDefault(); if (!$("pause").disabled) $("pause").click(); }
+  else if (k === "enter") { if (["BUTTON", "SELECT"].includes(document.activeElement?.tagName) || e.repeat || demo || $("go").hidden) return; e.preventDefault(); $("go").click(); }
   else if (k === "f") $("speed").click();
   else if (demo) { if (k === "escape") endDemo(); else if (e.target.tagName !== "SELECT" && k === "arrowright") demoNext(); else if (e.target.tagName !== "SELECT" && k === "arrowleft") demoGo(demo.i - 1); }
   else if (TYPES[k - 1]) { if (!$("buy-" + TYPES[k - 1]).disabled) pick(TYPES[k - 1]); }
@@ -358,8 +362,8 @@ function buildLesson() {
   $("back").disabled = !demo.i; $("next").textContent = demo.i === n - 1 ? (demo.after ? "Done" : "Play the game") : "Next"; demoPanel();
 }
 function demoPanel() {
-  $("ashore").textContent = `${game.ashore} of ${game.L.maxAshore}`; $("name").textContent = `Hold ${game.L.name}`; $("ashoreBox").classList.remove("warn");
-  $("pause").textContent = paused ? "Resume" : "Pause"; $("pause").classList.toggle("on", paused); $("speed").textContent = speed + "x speed";
+  put("ashore", `${game.ashore} of ${game.L.maxAshore}`); put("name", `Hold ${game.L.name}`); $("ashoreBox").classList.remove("warn");
+  put("pause", paused ? "Resume" : "Pause"); $("pause").classList.toggle("on", paused); put("speed", speed + "x speed");
   let line = ""; for (const [t, text] of beatOf().say) if (demo.t >= t) line = text;
   if ($("cap").textContent !== line) $("cap").textContent = line;
   for (const b of $("lessonBody").querySelectorAll("[data-b]")) b.setAttribute("aria-pressed", +b.dataset.b === demo.b);
