@@ -1,7 +1,8 @@
 /* ALL TUNING LIVES HERE. Every number is invented for play, not taken from real equipment.
    Distances are map units (the map is 1600 x 900). Times are seconds at 1x speed. */
 const STATS = {
-  hardBudget: 0.88,       // Hard mode multiplies every budget by this
+  normalBudget: 0.93,     // each difficulty multiplies every budget by its share
+  hardBudget: 0.82,
   carryShare: 0.12,       // each defense still standing when a beach is won adds this share of its cost to the next beach
   carryMax: 600,
   unloadTime: 5,          // a beached craft can still be hit for this long before it counts
@@ -11,13 +12,14 @@ const STATS = {
   withdrawRefund: 0.5,
   repairBetweenWaves: 0.4,
 
-  // Zone edges, measured seaward from the waterline (negative = inland)
+  // Zone edges, measured seaward from the waterline (negative = inland, as true distance from the nearest water)
   zones: {
     outer:    { name: "Outer sea",   from: 1100, to: 700 },
     middle:   { name: "Middle sea",  from: 700,  to: 290 },
     shallows: { name: "Shallows",    from: 290,  to: 0 },
-    beach:    { name: "Beach",       from: 0,    to: -95 },
-    inland:   { name: "Inland",      from: -95,  to: -400 },
+    beach:    { name: "Beach",       from: 0,    to: -110 },
+    inland:   { name: "Inland",      from: -110, to: -210 },
+    rear:     { name: "Far inland",  from: -210, to: -900 },
   },
 
   // limit: the most you can have at once. Leave it out for no limit.
@@ -26,22 +28,22 @@ const STATS = {
     boat:    { name: "Drone boats", cost: 135, zones: ["outer", "middle"], range: 240, damage: 100, reload: 5.5,
                health: 120, ammo: 5, roundCost: 14, speed: 95, splash: 0, salvo: 1, interceptable: false, priority: "big",
                blurb: "Ram big ships far from shore. Escort guns can reach them." },
-    mines:   { name: "Minefield", cost: 80, limit: 6, zones: ["middle", "shallows"], range: 62, damage: 65, reload: 1.6,
+    mines:   { name: "Minefield", cost: 80, limit: 4, zones: ["middle", "shallows"], range: 62, damage: 65, reload: 1.6,
                health: 1, ammo: 6, roundCost: 8, splash: 34, salvo: 1, slow: 0.55, priority: "near",
                blurb: "Slows and hits anything crossing it. Minesweepers clear it." },
-    missile: { name: "Missile truck", cost: 230, zones: ["inland"], range: 860, minRange: 180, damage: 190, reload: 7,
+    missile: { name: "Missile truck", cost: 260, zones: ["rear"], range: 1150, minRange: 250, damage: 190, reload: 7,
                health: 110, ammo: 4, roundCost: 22, speed: 230, splash: 0, salvo: 1, interceptable: true, priority: "big",
-               blurb: "Reaches the middle sea. Escorts can shoot its missiles down." },
-    rocket:  { name: "Rocket battery", cost: 190, zones: ["beach", "inland"], range: 400, minRange: 60, damage: 27, reload: 9,
+               blurb: "Parks far inland and reaches the outer sea. Escorts can shoot its missiles down." },
+    rocket:  { name: "Rocket battery", cost: 190, zones: ["inland", "rear"], range: 480, minRange: 60, damage: 27, reload: 9,
                health: 120, ammo: 5, roundCost: 13, speed: 260, splash: 40, salvo: 6, scatter: 26, interceptable: false, priority: "near",
-               blurb: "Six-rocket salvos over an area. Best against bunched craft." },
-    fpv:     { name: "FPV drone team", cost: 95, zones: ["beach", "inland"], range: 205, damage: 23, reload: 1.8,
+               blurb: "Fires from inland, six rockets over an area. Best against bunched craft." },
+    fpv:     { name: "FPV drone team", cost: 95, zones: ["beach", "inland", "rear"], range: 205, damage: 23, reload: 1.8,
                health: 75, ammo: 11, roundCost: 4, speed: 170, splash: 0, salvo: 1, interceptable: true, priority: "craft",
                blurb: "Quick and cheap at close range. Burns through ammunition." },
-    gun:     { name: "Coastal gun", cost: 160, zones: ["beach", "inland"], range: 270, damage: 34, reload: 1.5,
+    gun:     { name: "Coastal gun", cost: 160, zones: ["beach", "inland", "rear"], range: 270, damage: 34, reload: 1.5,
                health: 170, ammo: 12, roundCost: 6, speed: 520, splash: 0, salvo: 1, interceptable: false, priority: "craft",
                blurb: "Tough and accurate. The best answer to hovercraft." },
-    aa:      { name: "Anti-air team", cost: 120, zones: ["beach", "inland"], range: 330, damage: 60, reload: 2.4,
+    aa:      { name: "Anti-air team", cost: 120, zones: ["beach", "inland", "rear"], range: 330, damage: 60, reload: 2.4,
                health: 80, ammo: 8, roundCost: 8, speed: 380, splash: 0, salvo: 1, interceptable: false, priority: "craft", airOnly: true,
                blurb: "Shoots down helicopters. Can’t hit ships." },
   },
@@ -97,7 +99,7 @@ const STATS = {
       ],
     },
     { name: "Anping Cove", startBudget: 1200, maxAshore: 14, defenders: ["boat", "mines", "missile", "rocket", "fpv", "gun"],
-      limits: { boat: 5, missile: 4, rocket: 5, fpv: 6, gun: 5 }, // the most of each at once here, so one weapon can’t do everything
+      limits: { boat: 5, mines: 2, missile: 4, rocket: 5, fpv: 6, gun: 5 }, // the most of each at once here, so one weapon can’t do everything
       about: "A harbor town behind two breakwaters.",
       brief: "The fleet wants a working harbor. Every ship has to come through the gap between the breakwaters.",
       captureAt: 3, dockUnload: 2.6, newFoe: "hover", newDef: "gun",

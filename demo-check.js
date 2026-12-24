@@ -20,7 +20,7 @@ const want={
  "The dock/Captured":g=>g.dock.taken&&g.ashore==8,"The dock/Still in reach":g=>g.dock.taken&&k(g,'transport')==1&&g.ashore<8,
  "Helicopter/Strength":g=>g.ashore==2,"Helicopter/Weakness":g=>g.ashore==0&&k(g,'heli')==2,
  "Anti-air team/Strength":(g,c)=>k(g,'heli')==3&&c.me.ammo>0&&g.ashore==0,"Anti-air team/Weakness":(g,c)=>g.ashore==2&&c.me.ammo==8,
- "All together/A full wave":g=>g.ashore==0&&craft(g)==0&&!g.foes.some(f=>f.cargo>0)&&!g.units.some(u=>u.type=='boat')};
+ "All together/A full wave":g=>g.ashore==0&&craft(g)==0&&!g.foes.some(f=>f.cargo>0)&&g.units.filter(u=>u.type=='boat').length==1};
 let bad=0;
 for(const s of DEMO.scenes)for(const b of s.beats){const id=s.title+'/'+b.name,{g,cast}=DEMO.stage(b,s.level),log=[];let t=0,acts=[...(b.acts||[])];
  while(t<b.len){t+=1/60;while(acts.length&&acts[0][0]<=t)acts.shift()[1](g,cast,{tool(){}});g.step(1/60);

@@ -21,24 +21,24 @@ const DEMO = (() => {
           tags: [[2.2, 6, beached, "Still stoppable", 0, -19, -70, -60]] },
         { name: "Planning", view: [800, 450, 1600], len: 20, prep: 2,
           set: () => ({}), acts: [[7, (g, c, ui) => ui.tool("mines")], [13, (g, c, ui) => ui.tool("rocket")]],
-          say: [[0, "Before each wave, dashed pink arrows show where the landing craft are heading. Put defenses near them."], [7, "Pick a defense and the places it can’t go turn dark. Minefields go in the middle sea or shallows."], [13, "Rocket batteries go on the beach or inland."]] },
+          say: [[0, "Before each wave, dashed pink arrows show where the landing craft are heading. Put defenses near them."], [7, "Pick a defense and the places it can’t go turn dark. Minefields go in the middle sea or shallows."], [13, "Rocket batteries go inland, behind the beach. Missile trucks go further back still."]] },
       ] },
 
     { side: "How it works", title: "What the signs mean", signs: true,
       beats: [
         { name: "On your side", view: [1190, 450, 560], len: 27,
-          set: (g, u, f) => { const me = u("fpv", -40, 430), b = u("rocket", -70, 540); me.ammo = 5; crafted(5).forEach(i => f("craft", 190 + i * 55, 400 + i * 14)); return { me, b }; },
+          set: (g, u, f) => { const me = u("fpv", -40, 430), b = u("rocket", -125, 540); me.ammo = 5; crafted(5).forEach(i => f("craft", 190 + i * 55, 400 + i * 14)); return { me, b }; },
           acts: [[14, (g, c) => g.resupply(c.me.id)]],
           say: [[0, "The big circle is how far this defense can shoot. White ticks are shots left."], [6, "Ticks turn orange when shots run low. A red bar under them is damage taken."], [14, "Resupply ordered: a crew drives out from the depot with fresh shots."]],
           tags: [[0.5, 6, "me", "Shots left", 0, 27, 75, 60], [6, 13, "me", "Running low", 0, 27, 75, 60], [14.2, 19, g => g.crews[0], "Supply crew", 0, -6, 0, -45]] },
         { name: "On their side", view: [900, 450, 700], len: 22,
-          set: (g, u, f) => { const me = f("escort", 420, 430), t = f("transport", 500, 560, 5); u("missile", -200, 450); return { me, t }; },
+          set: (g, u, f) => { const me = f("escort", 420, 430), t = f("transport", 500, 560, 5); u("missile", -230, 450); return { me, t }; },
           say: [[0, "Yellow dots under a warship are its interceptors. Each one can stop a missile or drone."], [8, "Red marks on a landing ship’s deck are the craft still aboard."], [15, "A red bar above a ship is the health it has left. Badly hit ships smoke."]],
           tags: [[1, 8, "me", "Interceptors left", 0, 20, 90, 55], [8, 15, "t", "Craft aboard", -34, 8, -60, 60]] },
       ] },
 
     { side: "Their side", title: A.transport.name, foe: "transport",
-      good: [`Carries five or six landing craft and launches one every ${A.transport.launchEvery} seconds.`, "Stops in the middle sea, out of reach of rockets and FPV drones on the beach."],
+      good: [`Carries five or six landing craft and launches one every ${A.transport.launchEvery} seconds.`, "Stops in the middle sea, out of reach of FPV drones and coastal guns."],
       bad: ["Unarmed and slow.", "Sink it early and every craft still aboard goes down with it."],
       tip: "Beat it with drone boats or missile trucks, before it stops to launch.",
       beats: [
@@ -60,7 +60,7 @@ const DEMO = (() => {
           set: (g, u, f) => { const me = u("fpv", -40, 450); crafted(8).forEach(i => f("craft", 170 + (i % 4) * 26, 330 + i * 34)); return { u: me, me: g.foes[0] }; },
           say: [[0, "Eight craft rush one drone team."], [7, "They shoot up the team as they land, and most get ashore."]] },
         { name: "Weakness", view: [1080, 450, 700], len: 24,
-          set: (g, u, f) => { u("mines", 130, 400); u("mines", 130, 500); u("rocket", -70, 450); crafted(8).forEach(i => f("craft", 330 + (i % 4) * 26, 330 + i * 34)); return { me: g.foes[0] }; },
+          set: (g, u, f) => { u("mines", 130, 400); u("mines", 130, 500); u("rocket", -125, 450); crafted(8).forEach(i => f("craft", 330 + (i % 4) * 26, 330 + i * 34)); return { me: g.foes[0] }; },
           say: [[0, "The same eight craft against two minefields with a rocket battery behind."], [8, "Mines slow and sink them while rockets land on the group."]] },
       ] },
 
@@ -88,7 +88,7 @@ const DEMO = (() => {
           say: [[0, "A minesweeper goes in ahead of the landing."], [5, "Mines vanish one by one. The ticks count down."], [15, "The field is empty until you resupply it."]],
           tags: [[1, 13, "m", "Mines left", 0, 36, 70, 60]] },
         { name: "Weakness", view: [1080, 450, 860], len: 15,
-          set: (g, u, f) => ({ me: f("sweeper", 330, 440), m: u("mines", 130, 450), t: Object.assign(u("missile", -200, 450), { cd: 3 }) }),
+          set: (g, u, f) => ({ me: f("sweeper", 330, 440), m: u("mines", 130, 450), t: Object.assign(u("missile", -230, 450), { cd: 3 }) }),
           say: [[0, "The same sweeper with a missile truck watching."], [5.5, "One missile sinks it and most of the minefield is still there."]] },
       ] },
 
@@ -121,29 +121,29 @@ const DEMO = (() => {
       ] },
 
     { side: "Your side", title: D.missile.name, def: "missile",
-      good: [`Longest reach: ${D.missile.range}, from safely inland.`, "Biggest single hit.", "Goes for big ships first."],
+      good: [`Longest reach: ${D.missile.range}, from far inland.`, "Biggest single hit.", "Goes for big ships first."],
       bad: ["Escorts can shoot its missiles down.", `Only ${D.missile.ammo} missiles, and the most expensive defense.`, `Can’t hit anything closer than ${D.missile.minRange}.`],
       tip: "Use two or more together, so escorts run out of interceptors.",
       beats: [
         { name: "Strength", view: [1010, 450, 1100], len: 27,
-          set: (g, u, f) => ({ me: u("missile", -190, 450), a: f("transport", 660, 450, 5) }),
+          set: (g, u, f) => ({ me: u("missile", -230, 450), a: f("transport", 660, 450, 5) }),
           say: [[0, "One truck, parked inland, against a landing ship in the middle sea."], [17, "Three hits sink it before it can launch most of its craft."]] },
         { name: "Weakness", view: [1010, 450, 1100], len: 32,
-          set: (g, u, f) => ({ me: u("missile", -190, 450), e: f("escort", 600, 450) }),
+          set: (g, u, f) => ({ me: u("missile", -230, 450), e: f("escort", 600, 450) }),
           say: [[0, "The same truck against an escort warship."], [6, "Interceptors knock missiles down before they land. Watch the yellow dots go."], [25, "All missiles spent and the warship is still fighting."]],
           tags: [[3, 14, "e", "Interceptors left", 0, 20, 80, 80]] },
       ] },
 
     { side: "Your side", title: D.rocket.name, def: "rocket",
       good: [`Fires ${D.rocket.salvo} rockets at once over an area.`, "Can’t be intercepted.", "One salvo can hurt a whole group."],
-      bad: ["Inaccurate: many rockets miss a lone craft.", `Slow: ${D.rocket.reload} seconds between salvos.`, "Within reach of warship guns on the beach."],
+      bad: ["Inaccurate: many rockets miss a lone craft.", `Slow: ${D.rocket.reload} seconds between salvos.`, "Must set up inland, behind the beach."],
       tip: "Put it behind a minefield. Slowed, bunched craft are its best target.",
       beats: [
         { name: "Strength", view: [1090, 450, 800], len: 24,
-          set: (g, u, f) => { const me = u("rocket", -70, 450); u("mines", 150, 450); crafted(6).forEach(i => f("craft", 320 + (i % 3) * 24, 425 + Math.floor(i / 3) * 40)); return { me }; },
+          set: (g, u, f) => { const me = u("rocket", -125, 450); u("mines", 150, 450); crafted(6).forEach(i => f("craft", 320 + (i % 3) * 24, 425 + Math.floor(i / 3) * 40)); return { me }; },
           say: [[0, "Six craft bunch up in a minefield in front of the battery."], [6, "Each salvo lands on several craft at once."]] },
         { name: "Weakness", view: [1090, 450, 800], len: 24,
-          set: (g, u, f) => { const me = u("rocket", -70, 450); [250, 350, 450, 550, 650].forEach((y, i) => f("craft", 320 + (i % 2) * 40, y)); return { me }; },
+          set: (g, u, f) => { const me = u("rocket", -125, 450); [250, 350, 450, 550, 650].forEach((y, i) => f("craft", 320 + (i % 2) * 40, y)); return { me }; },
           say: [[0, "No mines, and the craft are spread out."], [9, "It can only cover one or two at a time. The rest get through during the reload."]] },
       ] },
 
@@ -182,8 +182,8 @@ const DEMO = (() => {
       tip: "Your turn. You can pause at any time and still give every order.",
       beats: [
         { name: "A full wave", view: [800, 450, 1600], len: 96, rate: 3, wave: 1,
-          set: (g, u) => { u("boat", 560, 430); u("boat", 560, 590); u("missile", -200, 470); u("mines", 170, 440); u("mines", 170, 560); u("rocket", -60, 500); u("fpv", -40, 400); u("fpv", -40, 610); return {}; },
-          say: [[0, "Wave 2 of the real game, shown at 3x speed: a minesweeper, an escort and three landing ships."], [18, "Drone boats and missiles meet the big ships far out."], [56, "Whatever gets launched runs into mines, then rockets and drones."], [89, "Beaten, with nothing ashore. It cost both drone boat teams."]] },
+          set: (g, u) => { u("boat", 560, 430); u("boat", 560, 590); u("missile", -230, 470); u("mines", 170, 440); u("mines", 170, 560); u("rocket", -125, 500); u("fpv", -40, 400); u("fpv", -40, 610); return {}; },
+          say: [[0, "Wave 2 of the real game, shown at 3x speed: a minesweeper, an escort and three landing ships."], [18, "Drone boats and missiles meet the big ships far out."], [56, "Whatever gets launched runs into mines, then rockets and drones."], [89, "Beaten, with nothing ashore. It cost one drone boat team."]] },
       ] },
 
     // Beach 2, shown from its briefing
@@ -219,7 +219,7 @@ const DEMO = (() => {
           set: (g, u, f) => { f("craft", 170, 430); f("craft", 190, 450); f("craft", 210, 470); return { me: f("transport", 710, 450, 5) }; },
           say: [[0, "Three landing craft land beside an undefended dock."], [12, "The dock is captured. The landing ship behind them doesn’t stop to launch."], [36, "It ties up and unloads everything straight onto the dock."]] },
         { name: "Still in reach", view: [1000, 450, 900], len: 53, rate: 2,
-          set: (g, u, f) => { f("craft", 170, 430); f("craft", 190, 450); f("craft", 210, 470); const t = f("transport", 710, 450, 5), a = [u("rocket", -90, 330), u("rocket", -90, 570), u("gun", -75, 380), u("gun", -75, 520)]; a.forEach(o => { o.deploy = o.deployTotal = 17; }); return { me: t }; },
+          set: (g, u, f) => { f("craft", 170, 430); f("craft", 190, 450); f("craft", 210, 470); const t = f("transport", 710, 450, 5), a = [u("rocket", -125, 330), u("rocket", -125, 570), u("gun", -75, 380), u("gun", -75, 520)]; a.forEach(o => { o.deploy = o.deployTotal = 17; }); return { me: t }; },
           say: [[0, "The dock is lost again, but this time new defenses are being set up."], [17, "A docked ship is a big, still target, well inside their range."], [36, "Sunk before it could finish unloading."]] },
       ] },
 
@@ -230,7 +230,7 @@ const DEMO = (() => {
       tip: "Watch for pink arrows that end inland. Put anti-air near them.",
       beats: [
         { name: "Strength", view: [1130, 230, 760], len: 17,
-          set: (g, u, f) => { u("mines", 150, 230); u("rocket", -60, 230); return { me: f("heli", 420, 200), b: f("heli", 480, 260) }; },
+          set: (g, u, f) => { u("mines", 150, 230); u("rocket", -125, 230); return { me: f("heli", 420, 200), b: f("heli", 480, 260) }; },
           say: [[0, "Two helicopters cross a minefield and a rocket battery."], [7, "Nothing here can touch them in the air."], [12, "They land behind the beach and unload."]] },
         { name: "Weakness", view: [1130, 230, 760], len: 14,
           set: (g, u, f) => { u("aa", -100, 230); return { me: f("heli", 420, 200), b: f("heli", 520, 260) }; },

@@ -45,9 +45,16 @@ const flying = f => !!STATS.attackers[f.type].air && !f.beached;
 const canHit = (type, f) => STATS.defenders[type].airOnly ? !!STATS.attackers[f.type].air
   : !flying(f) && !(type === "mines" && (f.type === "sweeper" || STATS.attackers[f.type].hover || STATS.attackers[f.type].air));
 
+// x of a zone edge at y. Inland edges keep their distance from water in every direction, so a cape or headland doesn't count as inland.
+const edges = new Map();
+function zoneEdge(off, y) {
+  if (off >= 0) return shoreX(y) - off;
+  const r = -off, k = COASTS.indexOf(COAST) + "/" + off + "/" + (y = Math.round(y)); let x = edges.get(k);
+  if (x === undefined) { x = -Infinity; for (let d = -r; d <= r; d += 5) x = Math.max(x, shoreX(y + d) + Math.sqrt(r * r - d * d)); edges.set(k, x); }
+  return x;
+}
 function zoneAt(x, y) {
-  const d = shoreX(y) - x;
-  for (const k in STATS.zones) { const z = STATS.zones[k]; if (d <= z.from && d > z.to) return k; }
+  for (const k in STATS.zones) { const z = STATS.zones[k]; if (x >= zoneEdge(z.from, y) && x < zoneEdge(z.to, y)) return k; }
   return null;
 }
 
@@ -61,7 +68,7 @@ class Game {
     this.events = []; this.kills = {}; this.spent = 0;
   }
   get L() { return STATS.levels[this.level]; }
-  money(n) { return this.hard ? Math.round(n * STATS.hardBudget / 10) * 10 : n; }
+  money(n) { return Math.round(n * (this.hard ? STATS.hardBudget : STATS.normalBudget) / 10) * 10; }
   waveBudget(i) { return this.money(this.L.waves[i].budget); }
   carryOver() { return Math.min(STATS.carryMax, Math.round(this.units.reduce((a, u) => a + STATS.defenders[u.type].cost * STATS.carryShare, 0) / 10) * 10); }
   rand() { // small seeded generator, so a game can be replayed
@@ -321,5 +328,8 @@ class Game {
 
   /* ---- saving, between waves only ---- */
   save() { return JSON.parse(JSON.stringify({ v: 2, level: this.level, hard: this.hard, bonus: this.bonus, seed: this.seed, wave: this.wave, budget: this.budget, ashore: this.ashore, nextId: this.nextId, kills: this.kills, spent: this.spent, units: this.units })); }
-  static load(d) { const g = new Game(1, d.level || 0, !!d.hard, d.bonus || 0); for (const k of ["seed", "wave", "budget", "ashore", "nextId", "kills", "spent", "units"]) g[k] = d[k]; return g; }
+  static load(d) { const g = new Game(1, d.level || 0, !!d.hard, d.bonus || 0); for (const k of ["seed", "wave", "budget", "ashore", "nextId", "kills", "spent", "units"]) g[k] = d[k];
+    // saved before the zones changed: hand back full price for anything standing where it no longer may
+    g.units = g.units.filter(u => { const s = STATS.defenders[u.type]; if (s.zones.includes(zoneAt(u.x, u.y))) return true; g.budget += s.cost; g.moved = (g.moved || 0) + 1; return false; });
+    return g; }
 }

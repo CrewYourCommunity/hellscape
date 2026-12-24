@@ -43,13 +43,13 @@ function draw() {
   if (game.dock) { const k = game.dock; ctx.drawImage(terrain, k.x, k.y - 80, 70, 160, k.x, k.y - 80, 70, 160); } // no surf over the quay
   // zones
   const ok = tool && STATS.defenders[tool].zones;
-  if (ok) for (const k in STATS.zones) { const z = STATS.zones[k]; if (ok.includes(k)) continue; ctx.beginPath(); for (let y = -10; y <= H + 10; y += 10) ctx.lineTo(shoreX(y) - (k === "outer" ? 1600 : z.from), y); for (let y = H + 10; y >= -10; y -= 10) ctx.lineTo(shoreX(y) - (k === "inland" ? -900 : z.to), y); ctx.fillStyle = "rgba(16,34,42,.5)"; ctx.fill(); }
+  if (ok) for (const k in STATS.zones) { const z = STATS.zones[k]; if (ok.includes(k)) continue; ctx.beginPath(); for (let y = -10; y <= H + 10; y += 10) ctx.lineTo(k === "outer" ? -10 : zoneEdge(z.from, y), y); for (let y = H + 10; y >= -10; y -= 10) ctx.lineTo(zoneEdge(z.to, y), y); ctx.fillStyle = "rgba(16,34,42,.5)"; ctx.fill(); }
   ctx.setLineDash([12, 9]); ctx.lineDashOffset = 0; ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.6)";
-  for (const k of ["outer", "middle", "beach"]) { coastPath(STATS.zones[k].to); ctx.stroke(); }
+  for (const k of ["outer", "middle", "beach", "inland"]) { coastPath(0, -10, H + 10, y => zoneEdge(STATS.zones[k].to, y)); ctx.stroke(); }
   ctx.setLineDash([]);
-  const ly = vy + vh - 22 / zoom; for (const [k, x] of [["outer", 230], ["middle", 650], ["shallows", 985], ["beach", 1190], ["inland", 1400]]) {
+  const ly = vy + vh - 22 / zoom; for (const [k, x] of [["outer", 230], ["middle", 650], ["shallows", 985], ["beach", 1190], ["inland", 1330], ["rear", 1480]]) {
     if (!cam && !game.level) { label(STATS.zones[k].name, x, ly); continue; }
-    const z = STATS.zones[k], a = Math.max(vx, k === "outer" ? 0 : shoreX(ly) - z.from), b = Math.min(vx + W / zoom, shoreX(ly) - z.to); // keep names inside the zoomed view
+    const z = STATS.zones[k], a = Math.max(vx, k === "outer" ? 0 : zoneEdge(z.from, ly)), b = Math.min(vx + W / zoom, zoneEdge(z.to, ly)); // keep names inside the zoomed view
     if ((b - a) * zoom * scale > 62) label(z.name, (a + b) / 2, ly);
   }
   if (game.phase === "prep") drawIntel();
@@ -263,7 +263,7 @@ function intro() { // the campaign screen
   $("dlg").querySelectorAll(".beaches canvas").forEach(thumb);
   for (const b of $("dlg").querySelectorAll("[data-hard]")) b.onclick = () => { campaign.hard = !!b.dataset.hard; keepCampaign(); intro(); $("dlg").querySelector(`[data-hard="${b.dataset.hard}"]`).focus(); };
   for (const b of $("dlg").querySelectorAll("[data-new]")) b.onclick = () => { $("dlg").close(); newBeach(+b.dataset.new); };
-  for (const b of $("dlg").querySelectorAll("[data-load]")) b.onclick = () => { const s = saved(+b.dataset.load); $("dlg").close(); begin(Game.load(s)); waveSave = s; };
+  for (const b of $("dlg").querySelectorAll("[data-load]")) b.onclick = () => { const s = saved(+b.dataset.load); $("dlg").close(); begin(Game.load(s)); waveSave = s; if (game.moved) say("Rockets and missiles now go further inland. Yours were refunded, so place them again."); };
 }
 const next = () => { const i = STATS.levels.findIndex((L, k) => !campaign.held[k]); return i < 0 ? 0 : i; };
 function won() {
