@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hold Heisong Beach</title>
+<meta name="claude:search" content="A real-time tower defense game with pause, set on three invented beaches in Taiwan in 2028, played as a campaign. The player spends a limited budget on drone boats, minefields, missile trucks, rocket batteries and FPV drone teams, then resupplies them through waves of ships, landing craft, hovercraft and helicopters. Top-down satellite-style coast map with nautical chart panels. Also a naval strategy or beach defense game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="name">Hold Heisong Beach</h1>
+  <dl>
+    <div><dt>Wave</dt><dd id="wave">1 of 5</dd></div>
+    <div><dt>Budget</dt><dd id="budget">0</dd></div>
+    <div id="ashoreBox"><dt>Ashore</dt><dd id="ashore">0 of 12</dd></div>
+  </dl>
+  <div class="run">
+    <button id="menu">Beaches</button>
+    <button id="demoBtn">Demo</button>
+    <button id="skip" hidden>Skip demo</button>
+    <button id="speed" title="Game speed (F)">1x speed</button>
+    <button id="pause" title="Pause (Space)">Pause</button>
+    <button id="go" class="main">Start wave 1</button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Battle map">
+    <canvas id="map" width="1600" height="900" role="img" aria-label="Top-down map: open sea on the left, then shallows, the beach and inland Taiwan on the right"></canvas>
+    <p id="cap" role="status" hidden></p>
+    <p id="msg" role="status"></p>
+  </section>
+  <aside>
+    <section id="lesson" hidden>
+      <div id="lessonBody"></div>
+      <nav aria-label="Demo"><select id="jump" aria-label="Go to a part of the demo"></select><button id="back">Back</button><button id="next" class="main">Next</button></nav>
+    </section>
+    <section id="intel"><h2>Next wave</h2><p id="note"></p><ul id="fleet"></ul></section>
+    <section id="order" hidden></section>
+    <section id="shopBox"><h2>Place defenses</h2><div id="shop"></div></section>
+    <button id="allSupply">Resupply all</button>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<script src="stats.js"></script>
+<script src="engine.js"></script>
+<script src="map.js"></script>
+<script src="art.js"></script>
+<script src="demo.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

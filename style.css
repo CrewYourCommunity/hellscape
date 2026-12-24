@@ -1,0 +1,67 @@
+/* A paper nautical chart around a satellite photo. One palette, day and night. */
+:root { color-scheme: light; --paper: #fbf7ea; --land: #f0dfa8; --ink: #17303a; --sea: #1c5a73; --mark: #a81e63; --rule: #cdbf8d; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--land); color: var(--ink); font: 500 16px/1.4 Barlow, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+h1, h2, h3, dd, button, .cost { font-family: "Barlow Semi Condensed", Barlow, "Arial Narrow", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 16px; background: var(--paper); border-bottom: 2px solid var(--ink); }
+h1 { margin: 0; font-size: 25px; line-height: 1.05; }
+h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.1; }
+dl { display: flex; gap: 24px; margin: 0; }
+dt { font-size: 13px; line-height: 1.1; } dd { margin: 0; font-size: 23px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.warn dd { color: var(--mark); }
+.run { display: flex; gap: 8px; margin-left: auto; }
+button { font-size: 16px; font-weight: 600; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { background: #fff; } button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.main, .on { background: var(--mark); border-color: var(--mark); color: #fff; } .main:hover:not(:disabled), .on:hover:not(:disabled) { background: #8c1651; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 316px; }
+#stage { position: relative; background: #17536b; overflow: hidden; display: grid; place-items: center; }
+canvas { display: block; touch-action: manipulation; }
+#msg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 7px 14px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; max-width: 92%; opacity: 0; pointer-events: none; transition: opacity .2s; } #msg.show { opacity: 1; }
+aside { overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; border-left: 2px solid var(--ink); }
+aside p { margin: 0 0 6px; font-size: 15px; }
+#fleet { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 15px; } #fleet b { font-size: 17px; }
+#shop { display: grid; gap: 6px; }
+#shop button { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; text-align: left; padding: 5px 9px 6px 5px; border-color: var(--rule); }
+#shop button[aria-pressed=true] { border-color: var(--mark); box-shadow: inset 0 0 0 2px var(--mark); background: #fff; }
+#shop canvas { grid-row: span 2; width: 50px; height: 50px; border-radius: 2px; } #shop b { font-size: 17px; } #shop .cost { font-size: 18px; font-weight: 700; }
+#shop small { grid-column: 2 / 4; font: 500 13px/1.25 Barlow, sans-serif; }
+#order { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; padding: 10px 12px; }
+#order .bars { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+.bar { height: 9px; background: #dccf9f; border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--sea); } .bar.low i { background: var(--mark); }
+#order .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #order .acts button { font-size: 15px; padding: 5px 6px; line-height: 1.15; }
+dialog { width: min(560px, calc(100vw - 32px)); padding: 26px 28px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); } dialog::backdrop { background: rgba(10, 40, 54, .45); }
+dialog h2 { font-size: 36px; line-height: 1.05; margin-bottom: 10px; } dialog p { margin: 0 0 12px; } dialog ul { margin: 0 0 16px; padding-left: 20px; } dialog li { margin-bottom: 5px; }
+dialog .acts { display: flex; flex-wrap: wrap; gap: 8px; } dialog small { display: block; margin-top: 14px; font-size: 13px; }
+/* campaign and briefing */
+#dlg { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.kicker { font-size: 15px; margin-bottom: 2px !important; }
+dialog fieldset { border: 0; padding: 0; margin: 0 0 14px; } dialog legend { padding: 0; margin-bottom: 4px; font-size: 14px; }
+.beaches { list-style: none; margin: 0 0 16px !important; padding: 0 !important; } .beaches li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 10px 0; margin: 0; border-top: 1.5px solid var(--rule); }
+.beaches canvas { width: 96px; height: 54px; border-radius: 2px; } .beaches h3 { margin: 0; font-size: 19px; line-height: 1.15; } .beaches p { margin: 0; font-size: 15px; line-height: 1.3; } .beaches .acts { flex-direction: column; } .beaches button { min-width: 96px; }
+.new { display: grid; grid-template-columns: 70px 1fr; gap: 10px 14px; align-items: center; margin-bottom: 12px; } .new p { margin: 0; } .new canvas { width: 70px; height: 50px; border-radius: 2px; }
+.lim { font: 500 14px Barlow, sans-serif; white-space: nowrap; margin-left: 4px; }
+@media (max-width: 520px) { dialog { padding: 18px 16px; } dialog h2 { font-size: 30px; } .beaches li { grid-template-columns: 72px minmax(0, 1fr); } .beaches canvas { width: 72px; height: 41px; } .beaches .acts { grid-column: 1 / 3; flex-direction: row; } .beaches button { flex: 1; } }
+
+/* the demo */
+[hidden] { display: none !important; }
+#cap { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(640px, 92%); margin: 0; padding: 9px 16px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; font-size: 18px; line-height: 1.3; text-align: center; }
+.demo aside { padding: 0; overflow: hidden; } #lesson { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#lessonBody { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+#lesson h3 { margin: 10px 0 2px; font-size: 17px; } #lesson ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.35; } #lesson li { margin-bottom: 3px; }
+.who { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; } .who canvas { width: 70px; height: 50px; border-radius: 2px; } .who h2 { margin: 0; font-size: 24px; } .who p { margin: 0; font-size: 14px; }
+.beats { display: flex; gap: 6px; margin-bottom: 10px; } .beats button { flex: 1; padding: 5px 6px; font-size: 15px; line-height: 1.15; border-color: var(--rule); } .beats [aria-pressed=true] { background: var(--sea); border-color: var(--sea); color: #fff; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 12px; margin: 0; } .facts dd { font-size: 17px; }
+.signs { display: grid; grid-template-columns: 50px 1fr; gap: 6px 10px; align-items: center; font-size: 14px; line-height: 1.25; } .signs canvas { width: 50px; height: 34px; border-radius: 2px; }
+#lesson .tip { margin: 12px 0 0; padding-top: 10px; border-top: 1.5px solid var(--rule); font-weight: 600; }
+#lesson nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; padding: 10px 14px; background: var(--paper); border-top: 1.5px solid var(--ink); }
+#jump { grid-column: 1 / 3; min-height: 40px; padding: 4px 8px; font: 500 15px Barlow, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid var(--rule); border-radius: 3px; } #jump:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+@media (max-width: 960px) {
+  #cap { position: static; transform: none; width: auto; max-width: none; min-height: 66px; border-width: 0 0 1.5px; border-radius: 0; font-size: 16px; text-align: left; }
+  .demo aside, #lessonBody { overflow: visible; } #lesson nav { position: sticky; bottom: 0; grid-template-columns: 1fr 1fr; } .run { flex-wrap: wrap; }
+  html, body { height: auto; } main { display: block; } header { position: sticky; top: 0; z-index: 2; padding: 6px 16px; gap: 6px 16px; } h1 { font-size: 21px; } dl { gap: 16px; } dd { font-size: 19px; } .run { margin: 0; }
+  #stage { display: block; overflow-x: auto; } #msg { position: fixed; z-index: 3; bottom: 16px; width: max-content; max-width: calc(100vw - 32px); }
+  aside { border-left: 0; border-top: 2px solid var(--ink); padding: 12px 16px 24px; } #shop { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { #msg { transition: none; } }
